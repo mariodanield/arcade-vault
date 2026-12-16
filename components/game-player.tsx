@@ -17,15 +17,26 @@ function Match({ game }: { game: Game }) {
   const { user } = useSession();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [over, setOver] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [editedName, setEditedName] = useState<string | null>(null);
   const lives = 3;
   const level = 1 + Math.floor(score / 2500);
-  const name = user ? user.name : "INVITADO";
+  // Las iniciales escritas mandan; si no, el usuario de la sesión actual.
+  const name = editedName ?? user?.name ?? "INVITADO";
 
   useEffect(() => {
-    if (paused) return;
+    if (over || paused) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
-  }, [paused]);
+  }, [over, paused]);
+
+  const restart = () => {
+    setScore(0);
+    setPaused(false);
+    setOver(false);
+    setSaved(false);
+  };
 
   return (
     <div className="av-player fade-in">
@@ -52,7 +63,7 @@ function Match({ game }: { game: Game }) {
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button className="btn magenta">FIN</button>
+          <button className="btn magenta" onClick={() => setOver(true)}>FIN</button>
           <Link href={`/juegos/${game.id}`} className="btn ghost">SALIR</Link>
         </div>
       </div>
@@ -83,6 +94,33 @@ function Match({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+
+      {over && (
+        <div className="modal-bd">
+          <div className="modal">
+            <h2>FIN DEL JUEGO</h2>
+            <div className="final-label">PUNTUACIÓN FINAL</div>
+            <div className="final">{score.toLocaleString("es-ES")}</div>
+            {!saved ? (
+              <div className="input-row">
+                <input
+                  value={name}
+                  onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
+                  placeholder="TUS INICIALES"
+                />
+                {/* Guardado simulado: no se persiste nada. */}
+                <button className="btn yellow" onClick={() => setSaved(true)}>GUARDAR PUNTUACIÓN</button>
+              </div>
+            ) : (
+              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+            )}
+            <div className="actions">
+              <button className="btn" onClick={restart}>JUGAR DE NUEVO</button>
+              <Link href="/" className="btn magenta">VOLVER AL VAULT</Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
