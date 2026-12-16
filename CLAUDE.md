@@ -41,3 +41,7 @@ No test framework is installed.
   - Client-side navigation keeps previous routes mounted but hidden (React `<Activity>`), so component state survives and effects are cleaned up and re-run. Game loops, timers, audio and input listeners must be torn down in effect cleanups, and games need to handle resuming with old state.
   - Docs are in `node_modules/next/dist/docs/app/`: see `getting-started/caching.md` and `guides/preserving-ui-state.md`.
 - Tailwind CSS v4 runs through a Turbopack loader (`@tailwindcss/turbopack`, configured in `next.config.ts`). There is no PostCSS or `tailwind.config` file; theme tokens are defined with `@theme` in `app/globals.css`.
+
+
+## Skills
+Usa siempre /frontend-design para diseñar la interfaz de usuario. 
