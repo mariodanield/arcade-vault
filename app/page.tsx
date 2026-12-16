@@ -1,3 +1,5 @@
+import { Library } from "@/components/library";
+
 export default function Home() {
   return (
     <div className="fade-in">
@@ -7,6 +9,7 @@ export default function Home() {
           INSERTA UNA MONEDA PARA JUGAR <span className="blink">_</span>
         </div>
       </section>
+      <Library />
     </div>
   );
 }
