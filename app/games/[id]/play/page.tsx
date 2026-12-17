@@ -8,7 +8,7 @@ export function generateStaticParams() {
 }
 
 // params es un dato de la URL: se lee dentro de <Suspense> para no bloquear la navegación.
-export default function PlayPage({ params }: PageProps<"/juegos/[id]/jugar">) {
+export default function PlayPage({ params }: PageProps<"/games/[id]/play">) {
   return (
     <Suspense>
       <Player params={params} />
