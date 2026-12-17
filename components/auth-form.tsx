@@ -24,12 +24,12 @@ function AuthCard() {
   const submit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     signIn(user);
-    router.push("/");
+    router.push("/games");
   };
 
   const playAsGuest = () => {
     signOut();
-    router.push("/");
+    router.push("/games");
   };
 
   return (
