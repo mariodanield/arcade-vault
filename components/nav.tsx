@@ -13,6 +13,7 @@ export function Nav() {
 
   // El detalle y el reproductor cuentan como parte de la biblioteca.
   const inLibrary = pathname.startsWith("/games");
+  const homeClass = pathname === "/" ? "active" : "";
   const libraryClass = inLibrary ? "active" : "";
   const hallClass = pathname === "/hall-of-fame" ? "active" : "";
   const authClass = pathname === "/login" ? "active" : "";
@@ -27,6 +28,7 @@ export function Nav() {
           </div>
         </Link>
         <div className="links">
+          <Link href="/" className={homeClass} onClick={close}>Inicio</Link>
           <Link href="/games" className={libraryClass} onClick={close}>Biblioteca</Link>
           <Link href="/hall-of-fame" className={hallClass} onClick={close}>Salón de la Fama</Link>
         </div>
@@ -46,6 +48,7 @@ export function Nav() {
       <div className={"av-mobile-backdrop" + (open ? " open" : "")} onClick={close}></div>
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
         <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>MENÚ</div>
+        <Link href="/" className={homeClass} onClick={close}>Inicio</Link>
         <Link href="/games" className={libraryClass} onClick={close}>Biblioteca</Link>
         <Link href="/hall-of-fame" className={hallClass} onClick={close}>Salón de la Fama</Link>
         <Link href="/login" className={authClass} onClick={close}>{user ? "Cuenta" : "Iniciar Sesión"}</Link>
