@@ -1,6 +1,6 @@
 # SPEC 02 — Página home (landing) y rutas en inglés
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-17
 > **Objetivo:** Crear la página home en `/` como réplica visual fiel de `references/templates/home-about/`, mover la biblioteca a `/games` y renombrar al inglés el resto de rutas que están en castellano.
