@@ -16,6 +16,7 @@ export function Nav() {
   const homeClass = pathname === "/" ? "active" : "";
   const libraryClass = inLibrary ? "active" : "";
   const hallClass = pathname === "/hall-of-fame" ? "active" : "";
+  const aboutClass = pathname === "/about" ? "active" : "";
   const authClass = pathname === "/login" ? "active" : "";
 
   return (
@@ -31,6 +32,7 @@ export function Nav() {
           <Link href="/" className={homeClass} onClick={close}>Inicio</Link>
           <Link href="/games" className={libraryClass} onClick={close}>Biblioteca</Link>
           <Link href="/hall-of-fame" className={hallClass} onClick={close}>Salón de la Fama</Link>
+          <Link href="/about" className={aboutClass} onClick={close}>Acerca de</Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -51,6 +53,7 @@ export function Nav() {
         <Link href="/" className={homeClass} onClick={close}>Inicio</Link>
         <Link href="/games" className={libraryClass} onClick={close}>Biblioteca</Link>
         <Link href="/hall-of-fame" className={hallClass} onClick={close}>Salón de la Fama</Link>
+        <Link href="/about" className={aboutClass} onClick={close}>Acerca de</Link>
         <Link href="/login" className={authClass} onClick={close}>{user ? "Cuenta" : "Iniciar Sesión"}</Link>
         <div style={{ flex: 1 }}></div>
         <div className="pixel" style={{ fontSize: 9, color: "var(--ink-faint)", letterSpacing: "0.16em" }}>CRÉDITOS · 03</div>
