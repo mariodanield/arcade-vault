@@ -1305,4 +1305,7 @@
   .term-body .dim { color: var(--ink-dim); }
   .term-body .success { margin-top: 12px; color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.45); font-weight: 700; white-space: pre-wrap; }
   .term-body .caret { animation: blink 1s steps(1) infinite; }
+
+  /* Error de envío del formulario de contacto (no existe en la plantilla): mismo estilo que la terminal de éxito. */
+  .contact-error { margin-bottom: 14px; padding: 10px 12px; background: #000; border: 1px solid #ff5f56; box-shadow: 0 0 14px rgba(255,95,86,0.25); font-family: var(--mono); font-size: 12px; line-height: 1.6; color: #ff5f56; text-shadow: 0 0 6px rgba(255,95,86,0.45); }
 }
