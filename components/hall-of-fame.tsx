@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getPlayerBest } from "@/app/actions/scores";
+import { useSession } from "@/components/session-provider";
 import type { Game, ScoreRow } from "@/lib/games";
 
 interface Props {
@@ -13,6 +15,7 @@ export function HallOfFame({ games, boards }: Props) {
   const [tab, setTab] = useState(games[0]?.id);
   const game = games.find((g) => g.id === tab) ?? games[0];
   const rows = (game && boards[game.id]) ?? [];
+  const you = usePlayerBest(rows.length ? game?.id : undefined, boards);
 
   return (
     <>
@@ -63,6 +66,19 @@ export function HallOfFame({ games, boards }: Props) {
                 <div className="dt">{r.date}</div>
               </div>
             ))}
+            {you && (
+              <>
+                <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
+                <div className="tr you" style={{ animationDelay: `${rows.length * 50 + 50}ms` }}>
+                  <div className="rk" style={{ color: "var(--yellow)" }}>#{String(you.rank).padStart(2, "0")}</div>
+                  <div className="pl" style={{ color: "var(--yellow)" }}>{you.name}</div>
+                  <div className="sc" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>
+                    {you.score.toLocaleString("es-ES")}
+                  </div>
+                  <div className="dt">{you.date}</div>
+                </div>
+              </>
+            )}
           </div>
         </>
       )}
@@ -72,6 +88,33 @@ export function HallOfFame({ games, boards }: Props) {
       </div>
     </>
   );
+}
+
+// Marca del jugador con sesión en la pestaña activa. Se vuelve a pedir cuando
+// llegan rankings nuevos del servidor.
+function usePlayerBest(gameId: string | undefined, boards: Props["boards"]) {
+  const { user } = useSession();
+  const name = user?.name;
+  const key = gameId && name ? `${gameId}:${name}` : null;
+  const [best, setBest] = useState<{ key: string; row: ScoreRow | null } | null>(null);
+
+  useEffect(() => {
+    if (!gameId || !name) return;
+    let stale = false;
+    getPlayerBest(gameId, name)
+      .then((row) => {
+        if (!stale) setBest({ key: `${gameId}:${name}`, row });
+      })
+      .catch(() => {
+        if (!stale) setBest(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [gameId, name, boards]);
+
+  // La respuesta de otra pestaña o de otro jugador no se enseña.
+  return best && best.key === key ? best.row : null;
 }
 
 // Sin `row` el hueco conserva su puesto en el podio, vacío.

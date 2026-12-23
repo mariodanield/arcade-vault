@@ -85,3 +85,42 @@ export async function getLeaderboard(gameId: string, limit: number): Promise<Loa
     return { ok: false };
   }
 }
+
+/**
+ * Mejor marca de un nombre en un juego, con su puesto en el ranking completo.
+ * `data` es `null` si ese nombre no tiene ninguna.
+ */
+export async function getPlayerRow(gameId: string, name: string): Promise<Loaded<ScoreRow | null>> {
+  await connection();
+  try {
+    const supabase = await createClient();
+    const best = await supabase
+      .from("scores")
+      .select("score, created_at")
+      .eq("game_id", gameId)
+      .eq("player_name", name)
+      .order("score", { ascending: false })
+      .order("created_at")
+      .limit(1)
+      .maybeSingle();
+    if (best.error) throw best.error;
+    if (!best.data) return { ok: true, data: null };
+
+    // Por delante van las mayores y, a igualdad, las más antiguas.
+    const { score, created_at } = best.data;
+    const ahead = await supabase
+      .from("scores")
+      .select("*", { count: "exact", head: true })
+      .eq("game_id", gameId)
+      .or(`score.gt.${score},and(score.eq.${score},created_at.lt."${created_at}")`);
+    if (ahead.error) throw ahead.error;
+
+    return {
+      ok: true,
+      data: { rank: (ahead.count ?? 0) + 1, name, score, date: DATE.format(new Date(created_at)) },
+    };
+  } catch (error) {
+    console.error("No se pudo leer la mejor marca en Supabase:", error);
+    return { ok: false };
+  }
+}

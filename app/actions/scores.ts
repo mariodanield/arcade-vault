@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getPlayerRow } from "@/lib/data/games";
+import type { ScoreRow } from "@/lib/games";
 import {
   isValidName,
   isValidScore,
@@ -39,4 +41,17 @@ export async function saveScore(
   revalidatePath(`/games/${gameId}`);
   revalidatePath("/hall-of-fame");
   return { ok: true };
+}
+
+/** `null` si no hay marca o no se pudo leer: la fila simplemente no se muestra. */
+export async function getPlayerBest(
+  gameId: string,
+  name: string,
+): Promise<ScoreRow | null> {
+  if (typeof gameId !== "string" || typeof name !== "string") return null;
+  const playerName = normalizeName(name);
+  if (!isValidName(playerName)) return null;
+
+  const result = await getPlayerRow(gameId, playerName);
+  return result.ok ? result.data : null;
 }

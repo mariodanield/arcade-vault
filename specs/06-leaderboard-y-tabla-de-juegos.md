@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard y tabla de juegos
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 04, SPEC 05
 > **Fecha:** 2026-12-23
 > **Objetivo:** Guardar en Supabase el catálogo de juegos y las puntuaciones reales, y mostrarlos en la plataforma en lugar de los datos inventados.
@@ -149,7 +149,7 @@ Archivos modificados:
 
 **Rutas dinámicas.** Se quita `generateStaticParams` de `/games/[id]` y `/games/[id]/play`: el build no puede depender de la base de datos, y con `cacheComponents` no se admite una lista vacía.
 
-**Juego inexistente.** Un `id` que no está en `games` da 404. Un fallo de Supabase muestra el aviso de error, no un 404.
+**Juego inexistente.** Un `id` que no está en `games` muestra la página 404 (la respuesta HTTP es 200 con `noindex`, porque llega después de empezar a enviar la página). Un fallo de Supabase muestra el aviso de error, no un 404.
 
 **Error.** Si Supabase no responde o faltan las variables, donde iría el catálogo o el leaderboard se ve "No se pudo cargar" con REINTENTAR. En la landing el fallo afecta solo a la sección de juegos. El detalle técnico va al log del servidor, no a la pantalla.
 
@@ -206,7 +206,7 @@ Los estados de vacío, error y guardado se diseñan con `/frontend-design` (lo e
 - [ ] `/games` muestra las 9 tarjetas en el mismo orden que antes y la landing las 6 primeras.
 - [ ] El buscador y los chips de categoría funcionan igual que antes.
 - [ ] Cambiar un título en `games` se ve al recargar, sin volver a construir.
-- [ ] `/games/no-existe` da 404.
+- [ ] `/games/no-existe` muestra la página 404.
 - [ ] Sin las variables de Supabase, `/games` muestra el aviso de error con REINTENTAR.
 
 **Puntuaciones**
