@@ -149,6 +149,13 @@ function Match({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
+      {/* Solo se ve en pantallas táctiles (ver globals.css). */}
+      {real && (
+        <p className="keyboard-notice">
+          Asteroides se juega con teclado. Conecta uno o entra desde un
+          ordenador.
+        </p>
+      )}
       {over && (
         <div className="modal-bd">
           <div className="modal">
