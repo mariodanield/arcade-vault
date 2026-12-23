@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FeatureIcon } from "@/components/feature-icon";
 import { HomeSilhouettes } from "@/components/home-silhouettes";
+import { LoadError } from "@/components/load-error";
+import { Loading } from "@/components/loading";
 import { MiniCard } from "@/components/mini-card";
 import { RevealObserver } from "@/components/reveal-observer";
-import { GAMES } from "@/lib/games";
+import { getGames } from "@/lib/data/games";
 import { FAQ, FEATURES, PRICE_FEATURES, RECENT_SCORES, STATS, TOP_PLAYERS } from "@/lib/home-content";
 
 export default function HomePage() {
@@ -59,11 +62,9 @@ export default function HomePage() {
           <h2 className="section-title">JUEGOS DISPONIBLES AHORA</h2>
           <div className="section-rule"></div>
         </div>
-        <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
-            <MiniCard key={g.id} game={g} />
-          ))}
-        </div>
+        <Suspense fallback={<Loading />}>
+          <GamesPreview />
+        </Suspense>
         <div style={{ textAlign: "center", marginTop: 24 }}>
           <Link href="/games" className="btn lg">VER TODOS LOS JUEGOS →</Link>
         </div>
@@ -170,6 +171,19 @@ export default function HomePage() {
       </section>
 
       <RevealObserver />
+    </div>
+  );
+}
+
+async function GamesPreview() {
+  const games = await getGames();
+  if (!games.ok) return <LoadError />;
+
+  return (
+    <div className="mini-rail">
+      {games.data.slice(0, 6).map((g) => (
+        <MiniCard key={g.id} game={g} />
+      ))}
     </div>
   );
 }

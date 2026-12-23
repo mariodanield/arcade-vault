@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GAMES, seededScores } from "@/lib/games";
-
-export function generateStaticParams() {
-  return GAMES.map((game) => ({ id: game.id }));
-}
+import { LoadError } from "@/components/load-error";
+import { Loading } from "@/components/loading";
+import { getGame } from "@/lib/data/games";
+import { seededScores } from "@/lib/games";
 
 // params es un dato de la URL: se lee dentro de <Suspense> para no bloquear la navegación.
 export default function GameDetailPage({ params }: PageProps<"/games/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<Loading />}>
       <GameDetail params={params} />
     </Suspense>
   );
@@ -18,7 +17,9 @@ export default function GameDetailPage({ params }: PageProps<"/games/[id]">) {
 
 async function GameDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const game = GAMES.find((g) => g.id === id);
+  const result = await getGame(id);
+  if (!result.ok) return <LoadError />;
+  const game = result.data;
   if (!game) notFound();
   const scores = seededScores(id.length * 17 + 3, 10);
 
@@ -45,7 +46,7 @@ async function GameDetail({ params }: { params: Promise<{ id: string }> }) {
             <div>
               <div className="l">Mejor global</div>
               <div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>
-                {game.best.toLocaleString("es-ES")}
+                {game.best?.toLocaleString("es-ES") ?? "—"}
               </div>
             </div>
             <div>

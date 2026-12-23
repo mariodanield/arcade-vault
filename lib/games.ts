@@ -1,4 +1,5 @@
-// Datos simulados, portados de references/templates/data.jsx.
+// Tipos del catálogo. GAMES y seededScores son datos simulados que quedan
+// hasta que el leaderboard y el Salón de la Fama lean de Supabase.
 
 export type Category = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
 
@@ -10,10 +11,16 @@ export interface Game {
   cat: Category;
   cover: string;
   color: "cyan" | "magenta" | "green" | "yellow";
+  controls?: string;
+  playable: boolean;
+  best: number | null; // de game_stats
+  plays: number; // de game_stats
+}
+
+type MockGame = Omit<Game, "playable" | "best" | "plays"> & {
   best: number;
   plays: string;
-  controls?: string;
-}
+};
 
 export interface ScoreRow {
   rank: number;
@@ -22,7 +29,7 @@ export interface ScoreRow {
   date: string;
 }
 
-export const GAMES: Game[] = [
+export const GAMES: MockGame[] = [
   {
     id: "bloque-buster",
     title: "BLOQUE BUSTER",
