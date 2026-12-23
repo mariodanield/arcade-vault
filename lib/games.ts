@@ -12,6 +12,7 @@ export interface Game {
   color: "cyan" | "magenta" | "green" | "yellow";
   best: number;
   plays: string;
+  controls?: string;
 }
 
 export interface ScoreRow {
@@ -109,6 +110,18 @@ export const GAMES: Game[] = [
     color: "cyan",
     best: 24,
     plays: "4.2K",
+  },
+  {
+    id: "asteroides",
+    title: "ASTEROIDES",
+    short: "Sobrevive a la lluvia de asteroides.",
+    long: "Gira, propulsa y dispara en un espacio sin bordes. Cada roca grande se parte en dos más rápidas. Atrapa el disparo triple y limpia el sector para avanzar.",
+    cat: "SHOOTER",
+    cover: "cover-asteroides",
+    color: "cyan",
+    best: 36500,
+    plays: "1.2K",
+    controls: "TECLADO",
   },
 ];
 
