@@ -519,6 +519,14 @@
     text-shadow: 0 0 8px var(--yellow);
   }
 
+  .cover-asteroides { background: radial-gradient(circle at 45% 60%, #06223a, #000 75%); }
+  .cover-asteroides::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23ff006e' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M78 52l34-16 36 12 8 32-18 28-30-6-20 10-22-30z'/%3E%3Cpath d='M292 176l30-10 26 20-4 30-28 18-30-12-8-28z'/%3E%3Cpath d='M286 56l16-8 18 10-4 18-20 6-14-12z'/%3E%3Cpath d='M96 214l12-6 14 8-4 14-16 2-8-8z'/%3E%3C/g%3E%3Cpath d='M40 0L-24-18-14 0-24 18z' transform='translate(176 176) rotate(-38)' fill='none' stroke='%2300f5ff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M146 199l-20 16 26-6' fill='none' stroke='%23ff8200' stroke-width='3' stroke-linejoin='round'/%3E%3Cg fill='%23f5ff00'%3E%3Ccircle cx='222' cy='140' r='4'/%3E%3Ccircle cx='247' cy='121' r='4'/%3E%3Ccircle cx='272' cy='101' r='4'/%3E%3C/g%3E%3Cg fill='%23e8e8ff' opacity='.6'%3E%3Ccircle cx='200' cy='44' r='1.5'/%3E%3Ccircle cx='350' cy='112' r='1.5'/%3E%3Ccircle cx='62' cy='156' r='1.5'/%3E%3Ccircle cx='210' cy='256' r='1.5'/%3E%3Ccircle cx='132' cy='134' r='1.5'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat;
+    filter: drop-shadow(0 0 6px rgba(0,245,255,0.45));
+  }
+
   .cover-rana { background: linear-gradient(180deg,#001f2a,#0a0a18); }
   .cover-rana::after {
     content: "";
@@ -632,6 +640,7 @@
   .hud-stat .v { font-family: var(--pixel); font-size: 16px; color: var(--cyan); text-shadow: 0 0 6px rgba(0,245,255,0.5); }
   .hud-stat.lives .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.5); }
   .hud-stat.level .v { color: var(--yellow); text-shadow: 0 0 6px rgba(245,255,0,0.5); }
+  .hud-stat.triple .v { color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.5); }
   .hud-actions { display: flex; gap: 10px; }
 
   .crt {
@@ -740,6 +749,26 @@
   @keyframes drift {
     50% { transform: translate(20px, 10px); }
   }
+
+  /* juego real en canvas: 800×600 lógicos escalados a la pantalla 4:3 */
+  .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .keyboard-notice {
+    display: none;
+    margin: 20px 0 0;
+    padding: 14px 16px;
+    border: 1px solid var(--yellow);
+    color: var(--yellow);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+  }
+  @media (pointer: coarse) { .keyboard-notice { display: block; } }
+
+  /* Juego real: la pantalla se limita por el alto para verse entera.
+     290px = barra, HUD y marco inferior; 48px = marco lateral; 420px = ancho mínimo. */
+  .crt.fit-height { max-width: max(420px, calc((100dvh - 290px) * 4 / 3 + 48px)); margin-inline: auto; }
 
   /* game over modal */
   .modal-bd {
