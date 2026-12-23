@@ -1,51 +1,65 @@
 "use client";
-
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AsteroidesScreen } from "@/components/asteroides-screen";
 import { useSession } from "@/components/session-provider";
+import type { AsteroidsGame, AsteroidsSnapshot } from "@/lib/asteroides/engine";
 import type { Game } from "@/lib/games";
-
 export function GamePlayer({ game }: { game: Game }) {
   // La ruta se oculta sin desmontarse al salir: cambiar la clave descarta la partida.
   const [run, setRun] = useState(0);
   useLayoutEffect(() => () => setRun((r) => r + 1), []);
-
   return <Match key={run} game={game} />;
 }
-
+const NEW_MATCH: AsteroidsSnapshot = {
+  score: 0,
+  lives: 3,
+  level: 1,
+  tripleShot: 0,
+  over: false,
+};
 function Match({ game }: { game: Game }) {
   const { user } = useSession();
-  const [score, setScore] = useState(0);
+  // Asteroides se juega de verdad: su marcador lo dicta el motor. El resto se simula.
+  const real = game.id === "asteroides";
+  const gameRef = useRef<AsteroidsGame>(null);
+  const [snapshot, setSnapshot] = useState(NEW_MATCH);
+  const [simScore, setSimScore] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [over, setOver] = useState(false);
+  const [ended, setEnded] = useState(false); // botón FIN
   const [saved, setSaved] = useState(false);
   const [editedName, setEditedName] = useState<string | null>(null);
-  const lives = 3;
-  const level = 1 + Math.floor(score / 2500);
+  const score = real ? snapshot.score : simScore;
+  const lives = real ? snapshot.lives : 3;
+  const level = real ? snapshot.level : 1 + Math.floor(simScore / 2500);
+  const over = ended || snapshot.over;
   // Las iniciales escritas mandan; si no, el usuario de la sesión actual.
   const name = editedName ?? user?.name ?? "INVITADO";
-
   useEffect(() => {
-    if (over || paused) return;
-    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
+    if (real || over || paused) return;
+    const t = setInterval(
+      () => setSimScore((s) => s + Math.floor(10 + Math.random() * 90)),
+      220,
+    );
     return () => clearInterval(t);
-  }, [over, paused]);
-
+  }, [real, over, paused]);
   const restart = () => {
-    setScore(0);
+    setSimScore(0);
+    setSnapshot(NEW_MATCH);
+    gameRef.current?.restart();
     setPaused(false);
-    setOver(false);
+    setEnded(false);
     setSaved(false);
   };
-
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
           <div className="hud-stat">
             <div className="l">Jugador</div>
-            <div className="v" style={{ color: "var(--ink)" }}>{name}</div>
+            <div className="v" style={{ color: "var(--ink)" }}>
+              {name}
+            </div>
           </div>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
@@ -59,20 +73,33 @@ function Match({ game }: { game: Game }) {
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
           </div>
+          {snapshot.tripleShot > 0 && (
+            <div className="hud-stat triple">
+              <div className="l">3X</div>
+              <div className="v">{snapshot.tripleShot.toFixed(1)}s</div>
+            </div>
+          )}
         </div>
         <div className="hud-actions">
           <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
-          <button className="btn magenta" onClick={() => setOver(true)}>FIN</button>
-          <Link href={`/games/${game.id}`} className="btn ghost">SALIR</Link>
+          <button className="btn magenta" onClick={() => setEnded(true)}>
+            FIN
+          </button>
+          <Link href={`/games/${game.id}`} className="btn ghost">
+            SALIR
+          </Link>
         </div>
       </div>
-
       <div className="crt">
         <div className="crt-screen">
           {game.id === "asteroides" ? (
-            <AsteroidesScreen />
+            <AsteroidesScreen
+              gameRef={gameRef}
+              paused={ended}
+              onChange={setSnapshot}
+            />
           ) : (
             <div className="game-arena">
               <div className="grid-floor"></div>
@@ -83,10 +110,23 @@ function Match({ game }: { game: Game }) {
             </div>
           )}
           {paused && (
-            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
+            <div
+              className="crt-content"
+              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+            >
               <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>EN PAUSA</div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 10, letterSpacing: "0.16em" }}>
+                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                  EN PAUSA
+                </div>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    color: "var(--ink-dim)",
+                    marginTop: 10,
+                    letterSpacing: "0.16em",
+                  }}
+                >
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
               </div>
@@ -99,7 +139,6 @@ function Match({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-
       {over && (
         <div className="modal-bd">
           <div className="modal">
@@ -110,18 +149,26 @@ function Match({ game }: { game: Game }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) => setEditedName(e.target.value.toUpperCase().slice(0, 10))}
+                  onChange={(e) =>
+                    setEditedName(e.target.value.toUpperCase().slice(0, 10))
+                  }
                   placeholder="TUS INICIALES"
                 />
                 {/* Guardado simulado: no se persiste nada. */}
-                <button className="btn yellow" onClick={() => setSaved(true)}>GUARDAR PUNTUACIÓN</button>
+                <button className="btn yellow" onClick={() => setSaved(true)}>
+                  GUARDAR PUNTUACIÓN
+                </button>
               </div>
             ) : (
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}
             <div className="actions">
-              <button className="btn" onClick={restart}>JUGAR DE NUEVO</button>
-              <Link href="/games" className="btn magenta">VOLVER AL VAULT</Link>
+              <button className="btn" onClick={restart}>
+                JUGAR DE NUEVO
+              </button>
+              <Link href="/games" className="btn magenta">
+                VOLVER AL VAULT
+              </Link>
             </div>
           </div>
         </div>
