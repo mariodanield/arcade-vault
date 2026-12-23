@@ -1,6 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { AsteroidesScreen } from "@/components/asteroides-screen";
 import { useSession } from "@/components/session-provider";
 import type { AsteroidsGame, AsteroidsSnapshot } from "@/lib/asteroides/engine";
@@ -35,6 +41,8 @@ function Match({ game }: { game: Game }) {
   const over = ended || snapshot.over;
   // Las iniciales escritas mandan; si no, el usuario de la sesión actual.
   const name = editedName ?? user?.name ?? "INVITADO";
+  const togglePause = useCallback(() => setPaused((p) => !p), []);
+  const pause = useCallback(() => setPaused(true), []);
   useEffect(() => {
     if (real || over || paused) return;
     const t = setInterval(
@@ -97,8 +105,10 @@ function Match({ game }: { game: Game }) {
           {game.id === "asteroides" ? (
             <AsteroidesScreen
               gameRef={gameRef}
-              paused={ended}
+              paused={paused || ended}
               onChange={setSnapshot}
+              onPauseToggle={togglePause}
+              onFocusLost={pause}
             />
           ) : (
             <div className="game-arena">
@@ -109,7 +119,7 @@ function Match({ game }: { game: Game }) {
               <div className="player-ship"></div>
             </div>
           )}
-          {paused && (
+          {paused && !(real && over) && (
             <div
               className="crt-content"
               style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
