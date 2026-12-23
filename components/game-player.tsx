@@ -7,16 +7,25 @@ import {
   useRef,
   useState,
 } from "react";
+import { saveScore } from "@/app/actions/scores";
 import { AsteroidesScreen } from "@/components/asteroides-screen";
 import { useSession } from "@/components/session-provider";
 import type { AsteroidsGame, AsteroidsSnapshot } from "@/lib/asteroides/engine";
 import type { Game } from "@/lib/games";
+import { normalizeName, type SaveScoreResult } from "@/lib/scores";
 export function GamePlayer({ game }: { game: Game }) {
   // La ruta se oculta sin desmontarse al salir: cambiar la clave descarta la partida.
   const [run, setRun] = useState(0);
   useLayoutEffect(() => () => setRun((r) => r + 1), []);
   return <Match key={run} game={game} />;
 }
+type SaveState = "idle" | "saving" | "saved" | "invalid" | "save-failed";
+
+const SAVE_ERRORS: Partial<Record<SaveState, string>> = {
+  invalid: "Revisa el nombre: de 1 a 10 caracteres.",
+  "save-failed": "No se pudo guardar la puntuación. Vuelve a intentarlo.",
+};
+
 const NEW_MATCH: AsteroidsSnapshot = {
   score: 0,
   lives: 3,
@@ -33,7 +42,8 @@ function Match({ game }: { game: Game }) {
   const [simScore, setSimScore] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false); // botón FIN
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const matchRef = useRef(0); // descarta la respuesta de una partida ya reiniciada
   const [editedName, setEditedName] = useState<string | null>(null);
   const score = real ? snapshot.score : simScore;
   const lives = real ? snapshot.lives : 3;
@@ -51,13 +61,29 @@ function Match({ game }: { game: Game }) {
     );
     return () => clearInterval(t);
   }, [real, over, paused]);
+  const save = async () => {
+    // Los juegos simulados no guardan nada.
+    if (!real) return setSaveState("saved");
+    const match = matchRef.current;
+    setSaveState("saving");
+    let result: SaveScoreResult;
+    try {
+      result = await saveScore(game.id, name, score);
+    } catch {
+      result = { ok: false, reason: "save-failed" };
+    }
+    if (match !== matchRef.current) return;
+    setSaveState(result.ok ? "saved" : result.reason);
+  };
+
   const restart = () => {
+    matchRef.current++;
     setSimScore(0);
     setSnapshot(NEW_MATCH);
     gameRef.current?.restart();
     setPaused(false);
     setEnded(false);
-    setSaved(false);
+    setSaveState("idle");
   };
   return (
     <div className="av-player fade-in">
@@ -162,22 +188,37 @@ function Match({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{score.toLocaleString("es-ES")}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setEditedName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
-                {/* Guardado simulado: no se persiste nada. */}
-                <button className="btn yellow" onClick={() => setSaved(true)}>
-                  GUARDAR PUNTUACIÓN
-                </button>
-              </div>
+            {saveState === "saved" ? (
+              <div className="toast-saved" role="status">▸ PUNTUACIÓN GUARDADA_</div>
             ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setEditedName(e.target.value.toUpperCase().slice(0, 10))
+                    }
+                    disabled={saveState === "saving"}
+                    placeholder="TUS INICIALES"
+                    aria-label="Tus iniciales"
+                  />
+                  <button
+                    className="btn yellow"
+                    onClick={save}
+                    disabled={
+                      saveState === "saving" ||
+                      (real && (score === 0 || !normalizeName(name)))
+                    }
+                  >
+                    {saveState === "saving" ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                {SAVE_ERRORS[saveState] && (
+                  <p className="save-error" role="alert">
+                    {SAVE_ERRORS[saveState]}
+                  </p>
+                )}
+              </>
             )}
             <div className="actions">
               <button className="btn" onClick={restart}>
