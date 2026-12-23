@@ -766,6 +766,10 @@
   }
   @media (pointer: coarse) { .keyboard-notice { display: block; } }
 
+  /* Juego real: la pantalla se limita por el alto para verse entera.
+     290px = barra, HUD y marco inferior; 48px = marco lateral; 420px = ancho mínimo. */
+  .crt.fit-height { max-width: max(420px, calc((100dvh - 290px) * 4 / 3 + 48px)); margin-inline: auto; }
+
   /* game over modal */
   .modal-bd {
     position: fixed; inset: 0; z-index: 80;

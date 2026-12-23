@@ -100,7 +100,7 @@ function Match({ game }: { game: Game }) {
           </Link>
         </div>
       </div>
-      <div className="crt">
+      <div className={real ? "crt fit-height" : "crt"}>
         <div className="crt-screen">
           {game.id === "asteroides" ? (
             <AsteroidesScreen

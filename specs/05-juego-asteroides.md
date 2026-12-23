@@ -1,6 +1,6 @@
 # SPEC 05 — Juego Asteroides
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-23
 > **Objetivo:** Añadir al catálogo un juego nuevo, Asteroides (`asteroides`), portando `references/started-games/02-asteroids` para jugarlo de verdad en `/games/asteroides/play`.
@@ -121,6 +121,8 @@ El power-up aparece como mucho una vez por nivel, dura 5 segundos y desaparece a
 
 **Pantalla.** El canvas mantiene un sistema de coordenadas de 800×600 y se escala por CSS al ancho de `.crt-screen`, que ya es 4:3.
 
+**Altura.** El marco CRT de Asteroides limita su ancho según el alto de la ventana, con un mínimo de 420 px, para que la pantalla se vea entera. Los demás juegos no cambian.
+
 **Colores.**
 
 | Elemento   | Color                |
@@ -192,6 +194,8 @@ La portada, el aviso táctil y cualquier otro elemento visual se diseñan con `/
 - [ ] Limpiar la pantalla sube de nivel.
 - [ ] El canvas no dibuja marcador, vidas, nivel ni "GAME OVER".
 - [ ] A 375 px de ancho el juego se ve entero, sin desbordar.
+
+- [ ] En una ventana de 1280×900, la pantalla de Asteroides se ve entera sin desplazar la página.
 
 **Pausa y fin**
 
