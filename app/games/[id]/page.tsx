@@ -1,16 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { GAMES, seededScores } from "@/lib/games";
-
-export function generateStaticParams() {
-  return GAMES.map((game) => ({ id: game.id }));
-}
+import { LoadError } from "@/components/load-error";
+import { Loading } from "@/components/loading";
+import { getGame, getLeaderboard } from "@/lib/data/games";
 
 // params es un dato de la URL: se lee dentro de <Suspense> para no bloquear la navegación.
 export default function GameDetailPage({ params }: PageProps<"/games/[id]">) {
   return (
-    <Suspense>
+    <Suspense fallback={<Loading />}>
       <GameDetail params={params} />
     </Suspense>
   );
@@ -18,9 +16,11 @@ export default function GameDetailPage({ params }: PageProps<"/games/[id]">) {
 
 async function GameDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const game = GAMES.find((g) => g.id === id);
+  const result = await getGame(id);
+  if (!result.ok) return <LoadError />;
+  const game = result.data;
   if (!game) notFound();
-  const scores = seededScores(id.length * 17 + 3, 10);
+  const scores = await getLeaderboard(game.id, 10);
 
   return (
     <div className="av-detail fade-in">
@@ -45,7 +45,7 @@ async function GameDetail({ params }: { params: Promise<{ id: string }> }) {
             <div>
               <div className="l">Mejor global</div>
               <div className="v" style={{ color: "var(--magenta)", textShadow: "0 0 6px rgba(255,0,110,0.5)" }}>
-                {game.best.toLocaleString("es-ES")}
+                {game.best?.toLocaleString("es-ES") ?? "—"}
               </div>
             </div>
             <div>
@@ -65,8 +65,12 @@ async function GameDetail({ params }: { params: Promise<{ id: string }> }) {
       <aside>
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
-          {scores.map((r, i) => (
-            <div key={r.name} className={"lb-row" + (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")}>
+          {!scores.ok ? (
+            <LoadError />
+          ) : scores.data.length === 0 ? (
+            <p className="lb-empty">Sin puntuaciones todavía</p>
+          ) : scores.data.map((r, i) => (
+            <div key={r.rank} className={"lb-row" + (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")}>
               <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
               <div className="pl">
                 {r.name}

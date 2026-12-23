@@ -2,11 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSession } from "@/components/session-provider";
 
+// En las rutas con [id] la URL no se conoce al prerenderizar: la barra sale sin
+// enlace activo y lo marca cuando llega la petición.
 export function Nav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavBar pathname="" />}>
+      <CurrentNav />
+    </Suspense>
+  );
+}
+
+function CurrentNav() {
+  return <NavBar pathname={usePathname()} />;
+}
+
+function NavBar({ pathname }: { pathname: string }) {
   const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
